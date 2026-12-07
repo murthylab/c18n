@@ -1,0 +1,6 @@
+# Made by a run: figures and tables, and the downloaded cells of the figures.
+output/
+cache/
+__pycache__/
+.DS_Store
+.idea/
