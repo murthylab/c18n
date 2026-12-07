@@ -36,8 +36,8 @@ It takes about two minutes, because the measures of every cell are kept in `resu
 the figures are downloaded.
 
 To compute everything again from the public data, delete `results/` and run the same command. Skeletons, meshes and
-synapse positions are then downloaded for every cell, and the cells are measured in 8 processes. If a download
-fails, the run stops with a message; the next run continues with the cells that are missing.
+synapse positions are then downloaded for every cell, and the cells are measured in 8 processes, which takes about
+an hour. If a download fails, the run stops with a message; the next run continues with the cells that are missing.
 
 The measures of a single cell of the female brain, by its FlyWire root ID (v783):
 
