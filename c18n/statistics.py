@@ -886,6 +886,20 @@ def _physiology_findings(context, f, units):
         key: _auc_test([value(key, u) for u in local], [value(key, u) for u in pooling])
         for key in scores
     }
+    # Median mixing length of the local and of the pooling units (a unit: the mean of its member types).
+    out["mixing_medians_um"] = [
+        float(
+            np.median(
+                [
+                    np.mean(
+                        [right["mixing_length_um"][named[tp]] for tp in units[u][2]]
+                    )
+                    for u in group
+                ]
+            )
+        )
+        for group in (local, pooling)
+    ]
     # The difference between comp and cable length, on the same resamples of the units.
     rng = np.random.default_rng(0)
     groups = {
@@ -1032,6 +1046,32 @@ def _large_cell_findings(context, f):
     index = {tp: i for i, tp in enumerate(t["type"])}
     out["ch"] = [index["DCH"], index["VCH"]]
     return out
+
+
+def _size_fit(t):
+    """How well measures of cell size predict κ across types (type medians).
+
+    rule: R² of κ = x / (x + x0) with x the cable length, the surface area or the volume of the cell (x0 as in _l0).
+    exponents: least-squares fit of logit κ on ln L and ln d, with d the equivalent diameter.
+    r2: R² of κ from the fits of logit κ on ln L alone, and on ln L, ln area and ln volume.
+    """
+    comp, cable = t["comp"], t["cable_um"]
+    logit, variance = np.log(comp / (1 - comp)), np.var(comp)
+
+    def fit(*columns):
+        design = np.column_stack([np.ones(len(comp))] + [np.log(c) for c in columns])
+        beta = np.linalg.lstsq(design, logit, rcond=None)[0]
+        predicted = 1 / (1 + np.exp(-design @ beta))
+        return beta[1:], float(1 - np.mean((comp - predicted) ** 2) / variance)
+
+    return {
+        "rule": {
+            key: _l0({"cable_um": t[key], "comp": comp})[2]
+            for key in ("cable_um", "area_um2", "volume_um3")
+        },
+        "exponents": [float(b) for b in fit(cable, t["area_um2"] / cable / np.pi)[0]],
+        "r2": (fit(cable)[1], fit(cable, t["area_um2"], t["volume_um3"])[1]),
+    }
 
 
 # Giants by rule: optic lobe types with at most this many cells per optic lobe and at least this much cable (mm).
@@ -1633,6 +1673,8 @@ def further_findings(context, f):
 
     # Giant cells; deviation from the size rule against neurite thickness, also over all optic lobe types.
     p["large"] = _large_cell_findings(context, f)
+    # Cable length, surface area and volume as predictors of κ, across the optic lobe types and the giant types.
+    p["size_fit"] = {"ol": _size_fit(right), "giant": _size_fit(p["large"]["t"])}
     # The CT1-cell drawn in Figures 1 and 2 is the cell of the main sample.
     drawn = example_row(context, *EXAMPLE_CELLS[1][:2])
     assert np.isclose(

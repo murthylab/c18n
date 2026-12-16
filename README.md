@@ -1,4 +1,4 @@
-# Electrical compartmentalization and input–output intermingling across fly visual neurons
+# Electrotonic structure and synapse arrangement across *Drosophila* visual neurons
 
 Code, data tables and results of the paper by Arie Matsliah and Alexander Borst.
 
@@ -94,7 +94,7 @@ inputs_per_node = np.bincount(input_nodes, minlength=len(morphology))
 In `data/`:
 
 - `fafb_783_neurons.csv.gz`: the neurons of FlyWire v783 as Codex lists them, with cell type, super class, side,
-  synapse counts, cable length and mesh area.
+  synapse counts, cable length, surface area and volume.
 - `maol_1.1_neurons.csv.gz`: the neurons of the male optic lobe v1.1, with cell type and synapse counts.
 - `type_names.csv`: the names of the FlyWire cell types in the male datasets, from the name mapping of Codex.
 - `brain_mesh_v141.obj.gz`: the outline of the brain in Figure 1.

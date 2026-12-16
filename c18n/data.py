@@ -33,7 +33,7 @@ GCS_BASE_URL = "https://storage.googleapis.com"
 FLYWIRE_DATA_BUCKET = "flywire-data"
 LAYERS_URL = f"{GCS_BASE_URL}/fly-meshes/fafb_optic_lobe_layers_grid.npz"
 
-_NUMBERS = ("input_synapses", "output_synapses", "length_nm", "area_nm")
+_NUMBERS = ("input_synapses", "output_synapses", "length_nm", "area_nm", "volume_nm")
 
 
 def fetch(url, attempts=3):
@@ -55,7 +55,7 @@ def fetch(url, attempts=3):
 def neurons(dataset):
     """The neurons of a dataset as Codex lists them, by cell ID: "type" ("" if untyped) and the numbers of input
     and output synapses; for FAFB also "super_class", "side" (of the cell body), "ol_intrinsic" (the optic lobe
-    that the cell is intrinsic to, "" if none), cable length (nm) and mesh area (nm²).
+    that the cell is intrinsic to, "" if none), cable length (nm), surface area (nm²) and volume (nm³).
     """
     path = f"{DATA}/{dataset}_{VERSIONS[dataset]}_neurons.csv.gz"
     with gzip.open(path, "rt", newline="") as file:

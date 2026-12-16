@@ -448,7 +448,14 @@ def by_type(d):
         "type": np.array(types),
         "measured": np.array([len(index[t]) for t in types]),
     }
-    extras = ("type_cells", "type_eligible", "area_um2", "caliber", "comp_beyond_area")
+    extras = (
+        "type_cells",
+        "type_eligible",
+        "area_um2",
+        "volume_um3",
+        "caliber",
+        "comp_beyond_area",
+    )
     for key in _NUMERIC + [k for k in extras if k in d]:
         values = np.asarray(d[key], float)
         out[key] = np.array([np.median(values[index[t]]) for t in types])
@@ -467,9 +474,15 @@ def _with_derived(d):
 
 
 def _area_um2(rids):
-    # Membrane surface area of the cell meshes (µm²).
+    # Membrane surface area of the cells (µm²).
     nd = neurons(FAFB_DATASET)
     return np.array([nd[r]["area_nm"] / 1e6 for r in rids])
+
+
+def _volume_um3(rids):
+    # Volume of the cells (µm³).
+    nd = neurons(FAFB_DATASET)
+    return np.array([nd[r]["volume_nm"] / 1e9 for r in rids])
 
 
 def context():
@@ -480,13 +493,15 @@ def context():
         d, errors[side] = measured(ol_cells(side), version)
         tables[side] = _with_derived(d)
         tables[side]["area_um2"] = _area_um2(d["rid"])
+        tables[side]["volume_um3"] = _volume_um3(d["rid"])
     d, errors["brain"] = measured(brain_cells(), version)
     tables["brain"] = _with_derived(d)
     controls, errors["controls"] = measured(control_cells(), version)
     d, errors["giant"] = measured(giant_cells(), version)
     d = _with_derived(d)
-    # Membrane area, caliber (membrane per µm of cable) and comp beyond membrane area of the giant cells.
+    # Membrane area, volume, caliber (membrane per µm of cable) and comp beyond membrane area of the giant cells.
     d["area_um2"] = _area_um2(d["rid"])
+    d["volume_um3"] = _volume_um3(d["rid"])
     d["caliber"] = d["area_um2"] / d["cable_um"]
     logit, log_area = np.log(d["comp"] / (1 - d["comp"])), np.log(d["area_um2"])
     d["comp_beyond_area"] = logit - np.polyval(np.polyfit(log_area, logit, 1), log_area)
