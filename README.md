@@ -2,7 +2,7 @@
 
 Code, data tables and results of the paper by Arie Matsliah and Alexander Borst.
 
-Manuscript: https://codex.flywire.ai/research/project/compartmentalization_paper_biorxiv
+Manuscript: https://www.biorxiv.org/content/10.64898/2026.12.16.774666
 
 A passive cable model is put on the skeleton of a neuron from an electron microscopy connectome. From it and from
 the positions of the cell's input and output synapses come the measures of the paper: the compartmentalization κ, the
